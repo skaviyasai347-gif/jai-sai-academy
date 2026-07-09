@@ -122,7 +122,7 @@ export default function Programs({ selectedId }) {
         <span className="section-tag">Academic Curriculums</span>
         <h2 className="section-title">Academic Programs Offered</h2>
         <p className="section-subtitle">
-          We provide rigorous coaching for core sciences, mathematics, school curricula, and national-level Hindi certifications.
+          We provide rigorous coaching for core sciences, mathematics, school curricula, and national-level Hindi certifications by Dakshin Bharat Prachar Sabha.
         </p>
       </div>
 

@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { DataContext } from '../context/DataContext';
-import { Award, ShieldAlert, Star } from 'lucide-react';
+import { Award, Star } from 'lucide-react';
+import { formatBrandText } from '../utils/textFormatter';
 
 export default function Achievers() {
   const { data } = useContext(DataContext);
@@ -49,20 +50,13 @@ export default function Achievers() {
         ))}
       </div>
 
-      <div className="card glass" style={{ marginTop: '4rem', padding: '2.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', borderColor: 'hsl(var(--primary) / 0.3)' }}>
-        <div className="stars" style={{ marginBottom: '1rem' }}>
-          <Star size={20} fill="currentColor" />
-          <Star size={20} fill="currentColor" />
-          <Star size={20} fill="currentColor" />
-          <Star size={20} fill="currentColor" />
-          <Star size={20} fill="currentColor" />
-        </div>
-        <h3 style={{ fontSize: '1.5rem', marginBottom: '0.75rem' }}>Helping Every Child Reach Their Highest Potential</h3>
-        <p style={{ color: 'hsl(var(--text-secondary))', maxWidth: '600px', lineHeight: '1.5', fontSize: '0.95rem' }}>
-          At Jai Sai Academy, we believe that academic brilliance is a result of consistent support, customized learning methods, and dedicated teachers. Enroll your child today and see the difference!
+      <div className="card glass" style={{ marginTop: '4rem', padding: '3rem', textAlign: 'center', background: 'linear-gradient(135deg, hsl(var(--card-bg)) 0%, hsl(var(--primary) / 0.1) 100%)' }}>
+        <h3 style={{ fontSize: '1.5rem', marginBottom: '0.75rem' }}>Want to See Your Child Here Next Year?</h3>
+        <p style={{ color: 'hsl(var(--text-secondary))', maxWidth: '600px', lineHeight: '1.5', fontSize: '0.95rem', margin: '0 auto 2rem' }}>
+          At {formatBrandText("Jai Sai Academy")}, we believe that academic brilliance is a result of consistent support, customized learning methods, and dedicated teachers. Enroll your child today and see the difference!
         </p>
-        <a href="#contact" className="btn btn-primary" style={{ marginTop: '1rem' }}>
-          Enquire for Batches
+        <a href="#contact" className="btn btn-primary" style={{ padding: '0.8rem 2rem' }}>
+          Book an Admission Counseling
         </a>
       </div>
     </div>

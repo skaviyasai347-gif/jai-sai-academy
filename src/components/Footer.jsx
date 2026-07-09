@@ -41,7 +41,7 @@ export default function Footer() {
               <span>Jai Sai Academy</span>
             </a>
             <p>
-              Dedicated to offering premium tuition, professional certifications, and creative skill programs. Fostering excellence for over 25 years.
+              Dedicated to offering Premium Tuition, Creative Skill training at an affordable cost. Fostering excellence for over 25 years.
             </p>
             <div className="footer-socials">
               {Object.entries(contact.socialLinks).map(([platform, url]) => (

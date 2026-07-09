@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { DataContext } from '../context/DataContext';
 import { Phone, Mail, MapPin, Clock, Send, Globe, ShieldCheck } from 'lucide-react';
+import { formatBrandText } from '../utils/textFormatter';
 
 export default function Contact() {
   const { data } = useContext(DataContext);
@@ -61,8 +62,8 @@ export default function Contact() {
   return (
     <div className="container section fade-in">
       <div className="section-header">
-        <span className="section-tag">Get In Touch</span>
-        <h2 className="section-title">Contact Jai Sai Academy</h2>
+        <span className="section-tag" style={{ color: 'var(--text)' }}>Get In Touch</span>
+        <h2 className="section-title">{formatBrandText("Jai Sai Academy")}</h2>
         <p className="section-subtitle">
           Have queries about batches, syllabus, or sabha exam registrations? Fill out the admission form or call us directly.
         </p>
@@ -236,7 +237,7 @@ export default function Contact() {
                     value={formState.mode}
                     onChange={handleChange}
                   >
-                    <option value="Offline">Offline Class (Chennai Center)</option>
+                    <option value="Offline">Offline Class (Ambattur Center)</option>
                     <option value="Online">Online Class (Zoom/Meet)</option>
                     <option value="Hybrid">Hybrid (Flexible)</option>
                   </select>

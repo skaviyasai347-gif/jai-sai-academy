@@ -12,7 +12,7 @@ export default function Achievements() {
         <span className="section-tag">Our History</span>
         <h2 className="section-title">25 Years of Educational Milestones</h2>
         <p className="section-subtitle">
-          From a humble neighborhood tuition class to Chennai's top academy. Trace our historic journey of excellence.
+          From a humble neighborhood tuition class to Ambattur's top academy. Trace our historic journey of excellence.
         </p>
       </div>
 

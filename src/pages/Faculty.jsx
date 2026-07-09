@@ -84,7 +84,7 @@ export default function Faculty() {
       <div className="card glass" style={{ marginTop: '4rem', padding: '2.5rem', textAlign: 'center', borderColor: 'hsl(var(--secondary) / 0.3)' }}>
         <h3 style={{ fontSize: '1.75rem', marginBottom: '1rem' }}>Interested in Joining Our Faculty?</h3>
         <p style={{ color: 'hsl(var(--text-secondary))', maxWidth: '600px', margin: '0 auto 1.5rem', lineHeight: '1.5' }}>
-          We are always looking for certified teachers, native translators, and specialized tutors in Chennai to expand our languages and mathematics departments.
+          We are always looking for certified teachers, native translators, and specialized tutors in Ambattur to expand our languages and mathematics departments.
         </p>
         <a href="#contact" className="btn btn-secondary">
           Contact Admissions Desk

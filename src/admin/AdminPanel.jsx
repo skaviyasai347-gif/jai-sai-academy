@@ -32,6 +32,12 @@ export default function AdminPanel() {
   const [currentSection, setCurrentSection] = useState(''); // e.g. 'programs', 'faculty'
   const [isAuthenticated, setIsAuthenticated] = useState(() => sessionStorage.getItem('admin_authenticated') === 'true');
 
+  // Load enquiries from localStorage
+  useEffect(() => {
+    const loaded = JSON.parse(localStorage.getItem('jaisai_academy_enquiries') || '[]');
+    setEnquiries(loaded);
+  }, []);
+
   if (loading) {
     return (
       <div className="loader-screen">
@@ -44,12 +50,6 @@ export default function AdminPanel() {
   if (!isAuthenticated) {
     return <AdminLogin onLoginSuccess={() => setIsAuthenticated(true)} />;
   }
-
-  // Load enquiries from localStorage
-  useEffect(() => {
-    const loaded = JSON.parse(localStorage.getItem('jaisai_academy_enquiries') || '[]');
-    setEnquiries(loaded);
-  }, []);
 
   const handleEnquiryStatus = (id, newStatus) => {
     const updated = enquiries.map(e => e.id === id ? { ...e, status: newStatus } : e);
@@ -121,7 +121,7 @@ export default function AdminPanel() {
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <img src="/logo.png" alt="Jai Sai Academy Logo" style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'contain', background: '#fff', border: '1px solid hsl(var(--card-border))' }} />
-          <span>AGY Admin Console</span>
+          <span>JSA Admin Portal</span>
         </div>
         <div style={{
           fontSize: '0.75rem',
@@ -1402,9 +1402,67 @@ function HomepageSettingsView({ settings, onSave, onUpload }) {
           <label className="form-label">CTA Button Label *</label>
           <input type="text" name="heroCtaText" className="form-input" required value={state.heroCtaText} onChange={handleChange} />
         </div>
-        <div className="form-group">
-          <label className="form-label">Hero Background Image URL *</label>
-          <input type="text" name="heroImage" className="form-input" required value={state.heroImage} onChange={handleChange} />
+        
+        {/* Clickable Image Upload Block */}
+        <div className="form-group full-width">
+          <label className="form-label">Hero Banner Photo (Leave empty to show the Particle Shape animation)</label>
+          <div style={{ marginTop: '0.5rem' }}>
+            <input 
+              type="file" 
+              accept="image/*" 
+              onChange={(e) => onUpload(e, (base64) => setState(prev => ({ ...prev, heroImage: base64 })))} 
+              id="file-hero-image"
+              style={{ display: 'none' }}
+            />
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <label 
+                htmlFor="file-hero-image" 
+                style={{ 
+                  display: 'flex', 
+                  flexDirection: 'column',
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  gap: '0.75rem',
+                  border: '2px dashed hsl(var(--card-border))',
+                  borderRadius: '12px',
+                  padding: '1.5rem',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  background: 'hsl(var(--background) / 0.3)',
+                  transition: 'all 0.2s ease',
+                  minHeight: '100px',
+                  flexGrow: 1
+                }}
+              >
+                {state.heroImage ? (
+                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'center' }}>
+                    <img 
+                      src={state.heroImage} 
+                      alt="Preview" 
+                      style={{ maxWidth: '120px', maxHeight: '80px', borderRadius: '8px', objectFit: 'cover', border: '1px solid hsl(var(--card-border))' }} 
+                    />
+                    <span style={{ fontSize: '0.85rem', color: 'hsl(var(--primary))', fontWeight: 600 }}>Click to Change Photo</span>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', color: 'hsl(var(--text-secondary))' }}>
+                    <Upload size={20} style={{ color: 'hsl(var(--text-muted))' }} />
+                    <span style={{ fontWeight: 700, color: 'hsl(var(--primary))', fontSize: '0.9rem' }}>Click to Upload Photo</span>
+                  </div>
+                )}
+              </label>
+              
+              {state.heroImage && (
+                <button 
+                  type="button" 
+                  onClick={() => setState(prev => ({ ...prev, heroImage: "" }))} 
+                  className="btn btn-outline"
+                  style={{ color: 'hsl(var(--error))', borderColor: 'hsl(var(--error) / 0.3)', padding: '0.5rem 1rem' }}
+                >
+                  Remove Photo
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

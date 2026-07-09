@@ -10,7 +10,7 @@ const DEFAULT_DATA = {
     heroTitle: "Empowering Minds, Shaping Brighter Futures",
     heroSubtitle: "Jai Sai Academy offers premium academic tuition, languages, and comprehensive skill development programs designed to unlock your child's full potential.",
     heroCtaText: "Apply Now",
-    heroImage: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=1200",
+    heroImage: "",
     stats: {
       experience: "25+",
       students: "5000+",
@@ -18,9 +18,8 @@ const DEFAULT_DATA = {
       passRate: "100%"
     },
     strengths: [
-      { id: 'str-1', title: "Expert Pedagogy", desc: "Our teachers are industry veterans and certified language scholars committed to academic excellence." },
+      { id: 'str-1', title: "Expert Faculty", desc: "Highly qualified and certified scholars dedicated to shaping your child's academic excellence through proven teaching methodologies." },
       { id: 'str-2', title: "Personalized Focus", desc: "Small batch sizes ensure every student receives the individual attention they require to succeed." },
-      { id: 'str-3', title: "Holistic Development", desc: "Blending core academics with fine arts, languages, and vital soft skills." },
       { id: 'str-4', title: "Flexibility", desc: "High-quality hybrid options supporting both interactive online and robust offline classrooms." }
     ],
     announcements: [
@@ -58,7 +57,7 @@ const DEFAULT_DATA = {
     },
     {
       id: 'prg-dakshin-bharat',
-      name: "Dakshin Bharat Hindi Exams",
+      name: "Hindi Certifications by Dakshin Bharat Prachar Sabha",
       description: "Official preparation for standard certifications: Parichaya, Prathamic, Madhyama, Rashtrabhasha, etc.",
       details: "Comprehensive coaching for exams conducted by the Dakshin Bharat Hindi Prachar Sabha. Includes thorough textbook revisions, solving past years' question papers, and simulated mock exams under strict timings to ensure 100% success.",
       duration: "6 Months per grade",
@@ -178,10 +177,30 @@ const DEFAULT_DATA = {
       id: 'skl-speed-writing',
       name: "Speed & Hand Writing Improvement",
       description: "Improving legibility, cursive styling, and hand coordination for exam writing speed.",
-      ageGroup: "6 to 14 Years",
-      duration: "1 Month (Daily practice)",
+      ageGroup: "5 to 12 Years",
+      duration: "1 Month",
       delivery: "Offline Only",
-      image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&q=80&w=800",
+      image: "https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?auto=format&fit=crop&q=80&w=800",
+      gallery: []
+    },
+    {
+      id: 'skl-music',
+      name: 'Vocal Music & Instruments',
+      description: 'Classical and contemporary vocal training along with basic keyboard and harmonium classes.',
+      ageGroup: '5 Years & Above',
+      duration: 'Ongoing',
+      delivery: 'Hybrid',
+      image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=800',
+      gallery: []
+    },
+    {
+      id: 'skl-yoga',
+      name: 'Yoga & Meditation',
+      description: 'Physical wellness, mental focus, and breathing exercises tailored for growing students.',
+      ageGroup: '7 Years & Above',
+      duration: 'Ongoing',
+      delivery: 'Offline Only',
+      image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800',
       gallery: []
     }
   ],
@@ -258,7 +277,7 @@ const DEFAULT_DATA = {
   contact: {
     phone: "+91 9080315139",
     email: "info@jaisaiacademy.com",
-    address: "Jai Sai Academy, Plot No. 12, Gandhi Nagar Main Road, Adyar, Chennai - 600020",
+    address: "Jai Sai Academy, Plot No. 12, Gandhi Nagar Main Road, Ambattur - 600053",
     googleMapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.423985790471!2d80.2520336!3d12.9766943!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525d6b4129b82b%3A0x6b14f828a2a912bb!2sAdyar%2C%20Chennai%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000",
     whatsappNumber: "9080315139",
     workingHours: "Mon - Sat: 9:00 AM - 8:00 PM, Sun: 10:00 AM - 2:00 PM",
@@ -278,9 +297,9 @@ const DEFAULT_DATA = {
     date: "2026-07-08"
   },
   seo: {
-    metaTitle: "Jai Sai Academy - Best Hindi Tuition, Languages & Skill Development Center in Chennai",
+    metaTitle: "Jai Sai Academy - Best Hindi Tuition, Languages & Skill Development Center in Ambattur",
     metaDescription: "Welcome to Jai Sai Academy. We offer top-rated CBSE/State Board Tuitions, Hindi language certificates (Dakshin Bharat exams), Spoken English, Dance, and Art programs with a 100% pass guarantee.",
-    keywords: "Hindi Tuition, Spoken Hindi, Dakshin Bharat Exams, CBSE Tuition, State Board Tuition, Mathematics, Physics, Chemistry, Dance, Art Academy Chennai",
+    keywords: "Hindi Tuition, Spoken Hindi, Dakshin Bharat Exams, CBSE Tuition, State Board Tuition, Mathematics, Physics, Chemistry, Dance, Art Academy Ambattur",
     ogImage: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800"
   }
 };
@@ -291,7 +310,45 @@ export const DataProvider = ({ children }) => {
     const saved = localStorage.getItem('jaisai_academy_data');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        let parsed = JSON.parse(saved);
+        // Migration patch: Inject Music and Yoga if they don't exist
+        if (parsed.skills && !parsed.skills.some(s => s.id === 'skl-music')) {
+          parsed.skills.push(DEFAULT_DATA.skills.find(s => s.id === 'skl-music'));
+          parsed.skills.push(DEFAULT_DATA.skills.find(s => s.id === 'skl-yoga'));
+          localStorage.setItem('jaisai_academy_data', JSON.stringify(parsed));
+        }
+        
+        // Migration patch 2: Strengths update
+        if (parsed.homepage && parsed.homepage.strengths) {
+          let updated = false;
+          const oldLen = parsed.homepage.strengths.length;
+          parsed.homepage.strengths = parsed.homepage.strengths.filter(s => s.id !== 'str-3');
+          if (parsed.homepage.strengths.length !== oldLen) updated = true;
+          
+          const expertStr = parsed.homepage.strengths.find(s => s.id === 'str-1');
+          if (expertStr && expertStr.title !== "Expert Faculty") {
+            expertStr.title = "Expert Faculty";
+            updated = true;
+          }
+          
+          if (updated) {
+            localStorage.setItem('jaisai_academy_data', JSON.stringify(parsed));
+          }
+        }
+        
+        // Migration patch 3: Rename Hindi Certifications program
+        if (parsed.programs) {
+          let updated = false;
+          const hindiProg = parsed.programs.find(p => p.id === 'prg-dakshin-bharat' || p.name.toLowerCase().includes('hindi certifications') || p.name === 'Dakshin Bharat Hindi Exams');
+          if (hindiProg && hindiProg.name !== "Hindi Certifications by Dakshin Bharat Prachar Sabha") {
+            hindiProg.name = "Hindi Certifications by Dakshin Bharat Prachar Sabha";
+            updated = true;
+          }
+          if (updated) {
+            localStorage.setItem('jaisai_academy_data', JSON.stringify(parsed));
+          }
+        }
+        return parsed;
       } catch (e) {
         console.error("Local Storage parsing failed:", e);
       }

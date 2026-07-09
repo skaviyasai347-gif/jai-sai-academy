@@ -6,7 +6,7 @@ export default function Navigation({ currentPath }) {
   const { data } = useContext(DataContext);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,15 +16,16 @@ export default function Navigation({ currentPath }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    const bodyClass = document.body.classList;
-    if (newTheme === 'light') {
-      bodyClass.add('light-theme');
+  useEffect(() => {
+    if (theme === 'light') {
+      document.body.classList.add('light-theme');
     } else {
-      bodyClass.remove('light-theme');
+      document.body.classList.remove('light-theme');
     }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const navItems = [

@@ -1,6 +1,256 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { DataContext } from '../context/DataContext';
+import { formatBrandText } from '../utils/textFormatter';
 import { Award, Users, BookOpen, Clock, ArrowRight, ChevronLeft, ChevronRight, Star, Heart, CheckCircle2 } from 'lucide-react';
+
+// Hero Swarm Canvas Particle Animation (Self-assembling into Pencil, Cap, Book)
+const HeroAnimation = () => {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId;
+    let width = canvas.parentElement.clientWidth || 480;
+    let height = 480;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Scaling helpers
+    const scaleX = (x) => (x / 400) * width * 0.8 + width * 0.1;
+    const scaleY = (y) => (y / 400) * height * 0.8 + height * 0.1;
+
+    // Define Paths for school shapes on 0-400 coordinate box
+    const pencilPaths = [
+      [{ x: 130, y: 80 }, { x: 130, y: 320 }],
+      [{ x: 270, y: 80 }, { x: 270, y: 320 }],
+      [{ x: 130, y: 80 }, { x: 200, y: 20 }],
+      [{ x: 270, y: 80 }, { x: 200, y: 20 }],
+      [{ x: 130, y: 80 }, { x: 270, y: 80 }],
+      [{ x: 175, y: 80 }, { x: 175, y: 320 }],
+      [{ x: 225, y: 80 }, { x: 225, y: 320 }],
+      [{ x: 130, y: 320 }, { x: 270, y: 320 }],
+      [{ x: 130, y: 340 }, { x: 270, y: 340 }],
+      [{ x: 130, y: 360 }, { x: 270, y: 360 }]
+    ];
+
+    const capPaths = [
+      [{ x: 50, y: 150 }, { x: 200, y: 80 }],
+      [{ x: 200, y: 80 }, { x: 350, y: 150 }],
+      [{ x: 350, y: 150 }, { x: 200, y: 220 }],
+      [{ x: 200, y: 220 }, { x: 50, y: 150 }],
+      [{ x: 120, y: 185 }, { x: 120, y: 250 }],
+      [{ x: 280, y: 185 }, { x: 280, y: 250 }],
+      [{ x: 120, y: 250 }, { x: 280, y: 250 }],
+      [{ x: 200, y: 150 }, { x: 320, y: 160 }],
+      [{ x: 320, y: 160 }, { x: 320, y: 260 }],
+      [{ x: 310, y: 260 }, { x: 330, y: 260 }]
+    ];
+
+    const bookPaths = [
+      [{ x: 60, y: 100 }, { x: 190, y: 130 }],
+      [{ x: 210, y: 130 }, { x: 340, y: 100 }],
+      [{ x: 60, y: 100 }, { x: 60, y: 280 }],
+      [{ x: 340, y: 100 }, { x: 340, y: 280 }],
+      [{ x: 190, y: 130 }, { x: 190, y: 310 }],
+      [{ x: 210, y: 130 }, { x: 210, y: 310 }],
+      [{ x: 60, y: 280 }, { x: 190, y: 310 }],
+      [{ x: 210, y: 310 }, { x: 340, y: 280 }],
+      [{ x: 190, y: 310 }, { x: 210, y: 310 }],
+      [{ x: 80, y: 160 }, { x: 170, y: 175 }],
+      [{ x: 80, y: 200 }, { x: 170, y: 215 }],
+      [{ x: 80, y: 240 }, { x: 170, y: 255 }],
+      [{ x: 230, y: 175 }, { x: 320, y: 160 }],
+      [{ x: 230, y: 215 }, { x: 320, y: 200 }],
+      [{ x: 230, y: 255 }, { x: 320, y: 240 }]
+    ];
+
+    const jsaPaths = [
+      // J
+      [{ x: 40, y: 120 }, { x: 120, y: 120 }],
+      [{ x: 120, y: 120 }, { x: 120, y: 260 }],
+      [{ x: 120, y: 260 }, { x: 100, y: 280 }],
+      [{ x: 100, y: 280 }, { x: 60, y: 280 }],
+      [{ x: 60, y: 280 }, { x: 40, y: 260 }],
+      [{ x: 40, y: 260 }, { x: 40, y: 230 }],
+      [{ x: 40, y: 230 }, { x: 70, y: 230 }],
+      [{ x: 70, y: 230 }, { x: 70, y: 250 }],
+      [{ x: 70, y: 250 }, { x: 90, y: 250 }],
+      [{ x: 90, y: 250 }, { x: 90, y: 150 }],
+      [{ x: 90, y: 150 }, { x: 40, y: 150 }],
+      [{ x: 40, y: 150 }, { x: 40, y: 120 }],
+      
+      // S
+      [{ x: 140, y: 120 }, { x: 230, y: 120 }],
+      [{ x: 230, y: 120 }, { x: 230, y: 150 }],
+      [{ x: 230, y: 150 }, { x: 170, y: 150 }],
+      [{ x: 170, y: 150 }, { x: 170, y: 185 }],
+      [{ x: 170, y: 185 }, { x: 230, y: 185 }],
+      [{ x: 230, y: 185 }, { x: 230, y: 280 }],
+      [{ x: 230, y: 280 }, { x: 140, y: 280 }],
+      [{ x: 140, y: 280 }, { x: 140, y: 250 }],
+      [{ x: 140, y: 250 }, { x: 200, y: 250 }],
+      [{ x: 200, y: 250 }, { x: 200, y: 215 }],
+      [{ x: 200, y: 215 }, { x: 140, y: 215 }],
+      [{ x: 140, y: 215 }, { x: 140, y: 120 }],
+
+      // A (Outer)
+      [{ x: 250, y: 280 }, { x: 285, y: 120 }],
+      [{ x: 285, y: 120 }, { x: 305, y: 120 }],
+      [{ x: 305, y: 120 }, { x: 340, y: 280 }],
+      [{ x: 340, y: 280 }, { x: 310, y: 280 }],
+      [{ x: 310, y: 280 }, { x: 300, y: 220 }],
+      [{ x: 300, y: 220 }, { x: 290, y: 220 }],
+      [{ x: 290, y: 220 }, { x: 280, y: 280 }],
+      [{ x: 280, y: 280 }, { x: 250, y: 280 }],
+      
+      // A (Inner Hole)
+      [{ x: 295, y: 160 }, { x: 300, y: 190 }],
+      [{ x: 300, y: 190 }, { x: 290, y: 190 }],
+      [{ x: 290, y: 190 }, { x: 295, y: 160 }]
+    ];
+
+    // Sampling point finder along lines
+    const samplePoints = (paths, count) => {
+      const points = [];
+      let totalLength = 0;
+      const segments = paths.map(seg => {
+        const dx = seg[1].x - seg[0].x;
+        const dy = seg[1].y - seg[0].y;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        totalLength += length;
+        return { p1: seg[0], p2: seg[1], dx, dy, length };
+      });
+
+      for (let i = 0; i < count; i++) {
+        const r = Math.random() * totalLength;
+        let runningSum = 0;
+        let segment = segments[0];
+        for (const s of segments) {
+          runningSum += s.length;
+          if (runningSum >= r) {
+            segment = s;
+            break;
+          }
+        }
+        const t = Math.random();
+        points.push({
+          x: scaleX(segment.p1.x + segment.dx * t),
+          y: scaleY(segment.p1.y + segment.dy * t)
+        });
+      }
+      return points;
+    };
+
+    const particleCount = 280;
+    const shapes = [pencilPaths, capPaths, bookPaths, jsaPaths];
+    let currentShapeIdx = 0;
+
+    let targets = samplePoints(shapes[currentShapeIdx], particleCount);
+
+    const particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 4,
+        vy: (Math.random() - 0.5) * 4,
+        targetX: targets[i].x,
+        targetY: targets[i].y,
+        radius: Math.random() * 2 + 1.2,
+        color: i % 2 === 0 ? 'hsla(265, 89%, 65%, 0.95)' : 'hsla(330, 90%, 60%, 0.95)', // theme violet & pink
+        alpha: Math.random() * 0.4 + 0.6
+      });
+    }
+
+    const intervalId = setInterval(() => {
+      currentShapeIdx = (currentShapeIdx + 1) % shapes.length;
+      const newTargets = samplePoints(shapes[currentShapeIdx], particleCount);
+      particles.forEach((p, idx) => {
+        p.targetX = newTargets[idx].x;
+        p.targetY = newTargets[idx].y;
+      });
+    }, 4500);
+
+    const handleResize = () => {
+      width = canvas.parentElement.clientWidth || 480;
+      height = 480;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      const currentTargets = samplePoints(shapes[currentShapeIdx], particleCount);
+      particles.forEach((p, idx) => {
+        p.targetX = currentTargets[idx].x;
+        p.targetY = currentTargets[idx].y;
+      });
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    const animate = () => {
+      ctx.fillStyle = 'rgba(11, 14, 27, 0.12)';
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        const dx = p.targetX - p.x;
+        const dy = p.targetY - p.y;
+        
+        const force = 0.045;
+        p.vx += dx * force;
+        p.vy += dy * force;
+        
+        const friction = 0.85;
+        p.vx *= friction;
+        p.vy *= friction;
+
+        // Brownian fluctuation
+        p.vx += (Math.random() - 0.5) * 0.18;
+        p.vy += (Math.random() - 0.5) * 0.18;
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      });
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return (
+    <canvas 
+      ref={canvasRef} 
+      style={{ 
+        display: 'block', 
+        width: '100%', 
+        height: '480px', 
+        borderRadius: '24px',
+        background: 'radial-gradient(circle, #0e1227 0%, #060914 100%)'
+      }} 
+    />
+  );
+};
 
 export default function Home() {
   const { data } = useContext(DataContext);
@@ -35,7 +285,7 @@ export default function Home() {
               <span>Celebrating 25 Years of Academic Glory</span>
             </div>
             <h1 className="hero-title">{homepage.heroTitle}</h1>
-            <p className="hero-subtitle">{homepage.heroSubtitle}</p>
+            <p className="hero-subtitle">{formatBrandText(homepage.heroSubtitle)}</p>
             <div className="hero-actions">
               <a href="#contact" className="btn btn-primary">
                 {homepage.heroCtaText} <ArrowRight size={16} />
@@ -45,8 +295,12 @@ export default function Home() {
               </a>
             </div>
           </div>
-          <div className="hero-image-container glass">
-            <img src={homepage.heroImage} alt="Jai Sai Academy Campus" className="hero-img" />
+          <div className="hero-image-container glass" style={{ padding: 0, overflow: 'hidden' }}>
+            {homepage.heroImage ? (
+              <img src={homepage.heroImage} alt="Jai Sai Academy Campus" className="hero-img" style={{ display: 'block', width: '100%', height: '480px', objectFit: 'cover' }} />
+            ) : (
+              <HeroAnimation />
+            )}
           </div>
         </div>
       </section>
@@ -54,6 +308,7 @@ export default function Home() {
       {/* Stats Counter Section */}
       <section className="stats-banner">
         <div className="container">
+          <h2 className="section-title" style={{ textAlign: 'center', marginBottom: '2rem' }}>Why JSA?</h2>
           <div className="stats-grid">
             <div className="card stat-card glass">
               <div className="stat-number">{homepage.stats.experience}</div>
@@ -82,7 +337,7 @@ export default function Home() {
             <span className="section-tag">About The Academy</span>
             <h2 className="section-title" style={{ fontSize: '2.5rem', marginBottom: '1.5rem' }}>Nurturing Excellence in Language, Science & Fine Arts</h2>
             <p style={{ color: 'hsl(var(--text-secondary))', lineHeight: 1.7, marginBottom: '1.25rem' }}>
-              Founded in 2001, Jai Sai Academy has evolved from a dedicated language tuition room into a premier multi-disciplinary educational institute in Chennai. We believe in providing systematic, concept-focused training that helps students build solid foundational clarity.
+              Founded in 2001, {formatBrandText("Jai Sai Academy")} has evolved from a dedicated language tuition room into a premier multi-disciplinary educational institute in Ambattur. We believe in providing systematic, concept-focused training that helps students build solid foundational clarity.
             </p>
             <p style={{ color: 'hsl(var(--text-secondary))', lineHeight: 1.7, marginBottom: '1.5rem' }}>
               Whether preparing school children for competitive CBSE / State Board maths and science courses or guiding scholars through national-level Hindi language accreditations, our customized teaching plan ensures outstanding academic growth.
@@ -99,6 +354,10 @@ export default function Home() {
               <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                 <CheckCircle2 size={18} style={{ color: 'hsl(var(--secondary))' }} />
                 <span style={{ fontWeight: 600 }}>Hybrid classes with online support recordings</span>
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                <CheckCircle2 size={18} style={{ color: 'hsl(var(--secondary))' }} />
+                <span style={{ fontWeight: 600 }}>One-to-One Attention</span>
               </div>
             </div>
           </div>
@@ -123,7 +382,7 @@ export default function Home() {
         <div className="container">
           <div className="section-header">
             <span className="section-tag">Core Value System</span>
-            <h2 className="section-title">Why Parents Trust Jai Sai Academy</h2>
+            <h2 className="section-title">Why Parents Trust {formatBrandText("Jai Sai Academy")}</h2>
             <p className="section-subtitle">We design custom academic trajectories that combine robust theoretical foundations with active, interactive classes.</p>
           </div>
           
@@ -134,7 +393,7 @@ export default function Home() {
                   <Award size={20} />
                 </div>
                 <h3>{str.title}</h3>
-                <p>{str.desc}</p>
+                <p>{formatBrandText(str.desc)}</p>
               </div>
             ))}
           </div>
@@ -147,7 +406,7 @@ export default function Home() {
           <div className="section-header">
             <span className="section-tag">Academic Excellence</span>
             <h2 className="section-title">Featured Academic Programs</h2>
-            <p className="section-subtitle">A curated preview of our primary school and certificate tutoring programs. Fully manageable via the Admin Console.</p>
+            <p className="section-subtitle">All courses are certified by Dakshin Bharat Prachar Sabha and the center itself is a certified center by the Dakshin Bharat Prachar Sabha.</p>
           </div>
 
           <div className="programs-grid">
@@ -159,7 +418,7 @@ export default function Home() {
                 </div>
                 <div className="program-info">
                   <h3 className="program-title">{prg.name}</h3>
-                  <p className="program-desc">{prg.description}</p>
+                  <p className="program-desc">{formatBrandText(prg.description)}</p>
                   <div className="program-footer">
                     <div className="program-duration">
                       <Clock size={14} />
@@ -247,7 +506,7 @@ export default function Home() {
           <div className="section-header">
             <span className="section-tag">Inside The Academy</span>
             <h2 className="section-title">Latest Gallery Highlights</h2>
-            <p className="section-subtitle">Real-time snapshots of our workshops, cultural fests, and prize ceremonies. Maintained live through the admin dashboard.</p>
+            <p className="section-subtitle">Real-time snapshots of our Graduation Ceremony and other competitions, cultural fests, and prize ceremonies. Maintained live through the admin dashboard.</p>
           </div>
 
           <div className="gallery-grid">
