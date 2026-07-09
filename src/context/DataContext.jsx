@@ -10,7 +10,7 @@ const DEFAULT_DATA = {
     heroTitle: "Empowering Minds, Shaping Brighter Futures",
     heroSubtitle: "Jai Sai Academy offers premium academic tuition, languages, and comprehensive skill development programs designed to unlock your child's full potential.",
     heroCtaText: "Apply Now",
-    heroImage: "",
+    heroImage: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=1200",
     stats: {
       experience: "25+",
       students: "5000+",
